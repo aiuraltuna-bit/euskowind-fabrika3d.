@@ -63,7 +63,29 @@ function cyl(p,x,y,z,rt,rb,h,m,seg=24){let o=new THREE.Mesh(new THREE.CylinderGe
 function tube(p,points,rad,m){let curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));return add(p,new THREE.Mesh(new THREE.TubeGeometry(curve,48,rad,8,false),m))}
 function roundedPad(p,x,z,w,d,color){let o=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.18,64),mat(color));o.position.set(x,.04,z);o.scale.set(w/2,.12,d/2);return add(p,o)}
 function textSprite(p,txt,x,y,z){let c=document.createElement('canvas');c.width=512;c.height=128;let q=c.getContext('2d');q.fillStyle='#f8faf0';q.beginPath();q.roundRect(8,8,496,112,30);q.fill();q.fillStyle='#355d45';q.font='700 36px sans-serif';q.textAlign='center';q.fillText(txt,256,78);let tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;let s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));s.position.set(x,y,z);s.scale.set(7,1.75,1);add(p,s);return s}
-function machine(p,x,z,name,color='#4b8c63'){let g=new THREE.Group();g.position.set(x,0,z);add(p,g);roundedPad(g,0,0,4.2,3.2,'#d4ded2');box(g,0,.8,0,3.1,1.25,2.1,M.steel);box(g,0,1.65,0,2.4,.55,1.65,mat(color));ball(g,-1.05,1.9,0,.55,.42,.55,M.yellow);box(g,1.1,1.75,.15,.55,1.35,.55,M.dark);cyl(g,1.1,2.5,.15,.28,.28,.25,M.yellow);textSprite(g,name,0,3.25,0);return g}
+function machine(p,x,z,name,color='#4b8c63'){
+ let g=new THREE.Group();g.position.set(x,0,z);add(p,g);roundedPad(g,0,0,4.5,3.7,'#d4ded2');
+ box(g,0,.42,0,3.8,.65,2.8,M.dark);box(g,0,1.65,-.12,3.35,2.35,2.35,mat(color,.42,.35));
+ box(g,0,1.72,1.08,2.45,1.12,.06,M.glass);
+ box(g,-1.34,1.72,1.13,.12,1.42,.12,M.steel);box(g,1.34,1.72,1.13,.12,1.42,.12,M.steel);
+ box(g,0,2.43,1.13,2.8,.12,.12,M.steel);box(g,0,1.02,1.13,2.8,.12,.12,M.steel);
+ box(g,0,1.2,.35,1.8,.16,.9,M.steel);box(g,0,1.34,.38,.8,.18,.42,M.yellow);
+ box(g,.45,2.08,.22,.35,.72,.35,M.dark);cyl(g,.45,1.68,.22,.13,.13,.22,M.yellow);
+ box(g,1.95,1.25,.25,.55,1.75,.65,M.steel);box(g,1.95,1.62,.59,.38,.38,.035,M.glass);
+ for(let i=0;i<3;i++)ball(g,1.95,1.25-i*.18,.61,.055,.055,.055,i===0?M.green:M.yellow);
+ cyl(g,-1.25,2.95,-.65,.12,.12,.28,M.orange);cyl(g,-1.25,3.12,-.65,.17,.17,.12,M.yellow);
+ for(let xx of [-1.4,1.4])for(let zz of [-.9,.9])box(g,xx,.18,zz,.28,.35,.3,M.dark);
+ textSprite(g,name,0,3.65,0);return g
+}
+function printer3D(p,x,z,name){
+ let g=new THREE.Group();g.position.set(x,0,z);add(p,g);roundedPad(g,0,0,3.5,3.2,'#dbe5d8');
+ for(let xx of [-1.15,1.15])for(let zz of [-.85,.85])box(g,xx,1.45,zz,.12,2.8,.12,M.steel);
+ for(let y of [.12,2.82])box(g,0,y,-.85,2.45,.12,.12,M.steel);
+ box(g,0,1.35,0,1.9,.12,1.6,M.dark);box(g,0,2.55,-.85,2.25,.12,.12,M.yellow);
+ box(g,.35,2.35,-.65,.42,.42,.38,M.green);cyl(g,.35,2.02,-.65,.09,.09,.42,M.orange);
+ box(g,0,1.58,0,.48,.42,.48,M.white);box(g,-.7,1.8,.45,.28,.8,.28,M.blue);
+ textSprite(g,name,0,3.35,0);return g
+}
 function robot(p,x,z,name){let g=new THREE.Group();g.position.set(x,0,z);add(p,g);roundedPad(g,0,0,3.3,3.3,'#e4d9c8');cyl(g,0,.45,0,.8,.8,.7,M.dark);cyl(g,0,1.1,0,.5,.5,.7,M.yellow);let a=box(g,.65,1.75,0,1.65,.32,.38,M.orange);a.rotation.z=-.55;ball(g,1.35,2.25,0,.35,.35,.35,M.steel);let b=box(g,1.8,2.55,0,1.2,.22,.28,M.yellow);b.rotation.z=.45;let tip=cyl(g,2.25,2.9,0,.09,.16,.7,M.orange);tip.rotation.z=.7;textSprite(g,name,0,3.55,0);g.userData.arm=a;return g}
 function conveyor(p,x,z,name){let g=new THREE.Group();g.position.set(x,0,z);add(p,g);roundedPad(g,0,0,13,3.3,'#dbe5d8');box(g,0,.75,0,11.5,.35,1.8,M.dark);for(let i=0;i<9;i++){let roll=cyl(g,-5.1+i*1.28,.78,0,.22,.22,1.75,M.steel);roll.rotation.x=Math.PI/2;roll.userData.roll=true}for(let i=0;i<3;i++){let n=box(g,-3.6+i*3.4,1.35,0,1.3,1.1,1.15,i===1?M.green:M.white);n.userData.product=true}textSprite(g,name,0,2.35,0);return g}
 function arch(p,x,z,w,h){let pts=[];for(let i=0;i<=24;i++){let a=Math.PI*i/24;pts.push([x+Math.cos(a)*w/2,1.5+Math.sin(a)*h,z])}tube(p,pts,.14,M.steel)}
@@ -73,8 +95,24 @@ let slab=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,96),M.floor);slab.scal
 // Curved glass perimeter and arched roof ribs, leaving the front open for the visit
 for(let x=-23;x<=23;x+=5.7){arch(root,x,-15,4.8,5);arch(root,x,15,4.8,5)}
 for(let x=-23;x<=23;x+=5.7){cyl(root,x,3,-15,.14,.14,6,M.steel);cyl(root,x,3,15,.14,.14,6,M.steel)}
-// glass wall strips with gaps between departments
-for(let x=-20;x<=20;x+=8){box(root,x,2.2,-15,.12,4.2,5.5,M.glass);box(root,x,2.2,15,.12,4.2,5.5,M.glass)}
+// Real factory envelope: insulated cladding, continuous glazing and steel portal frames
+for(let side of [-1,1]){
+ for(let x=-21;x<=21;x+=4.2){
+  box(root,x,2.15,side*15.05,4.05,4.15,.22,mat('#c4d0c8',.72,.35));
+  box(root,x,2.15,side*14.91,2.75,2.55,.055,M.glass);
+  box(root,x,3.48,side*14.86,3.0,.12,.12,M.steel);
+ }
+ for(let x of [-23,23])box(root,x,3,side*15.05,.42,6,.42,M.steel);
+ box(root,0,5.45,side*15.08,46,.42,.5,M.steel);
+}
+for(let i=0;i<3;i++){
+ let x=11+i*5.2;box(root,x,1.65,15.2,3.7,3.15,.24,M.dark);
+ box(root,x,1.7,15.05,3.05,2.65,.08,mat('#aebbb4',.55,.45));
+ for(let k=0;k<8;k++)box(root,x,.55+k*.31,14.98,3.0,.045,.08,M.steel);
+ box(root,x,3.45,14.6,4.5,.22,1.35,M.white);
+}
+box(root,-8,1.65,15.2,4.4,3.2,.28,M.glass);box(root,-8,3.35,15.15,5,.2,.4,M.steel);
+textSprite(root,'EUSKOWIND · FABRIKA',0,6.1,15.7);
 // warm skylight bars
 for(let x=-18;x<=18;x+=9){box(root,x,7,0,5,.12,22,M.glass)}
 // floor lanes
@@ -91,7 +129,7 @@ let r1=robot(root,12,-10,'SOLDADURA ROBOT 01'),r2=robot(root,18,-10,'SOLDADURA R
 // composites and 3D printers
 roundedPad(root,5,4,16,8,'#d9e8dc');textSprite(root,'MATERIAL KONPOSATUAK',5,4,8);
 for(let i=0;i<3;i++){let g=new THREE.Group();g.position.set(-1+i*5,0,3);add(root,g);box(g,0,.55,0,3.6,1,2.2,M.steel);let blade=ball(g,0,1.25,0,2.1,.17,.42,M.blade);blade.rotation.z=.08;textSprite(g,'PALA MOLDEA',0,2.5,0)}
-for(let i=0;i<2;i++){let g=machine(root,1+i*5,9,'3D INPRIMAKETA','#7b9cc0');box(g,0,2.45,0,1.5,.85,1.4,M.white);box(g,0,2.95,0,.8,.12,.8,M.blue)}
+printer3D(root,1,9,'3D INPRIMAGAILUA 01');printer3D(root,6,9,'3D INPRIMAGAILUA 02');
 // twin assembly lines
 let line1=conveyor(root,17,0,'MUNTAIA-LERROA 01'),line2=conveyor(root,17,7,'MUNTAIA-LERROA 02');
 for(let i=0;i<3;i++){cyl(root,13+i*4,2.2,3,1,.8,1.6,M.green);cyl(root,13+i*4,3.1,3,.18,.18,.5,M.steel)}
@@ -104,7 +142,14 @@ for(let r=0;r<3;r++){box(root,20+r*2.5,1.2,-12, .14,2.5,6,M.steel);box(root,20+r
 roundedPad(root,-21,1,7,5,'#d8e6de');box(root,-21,1.5,1,7,3,4,M.glass);box(root,-21,3,1,7,.15,4,M.steel);textSprite(root,'BULEGOAK · I+G',-21,4.2,1);
 roundedPad(root,1,13,7,4,'#e4eadf');textSprite(root,'EW-400 ERAKUSKETA',1,3.5,13);cyl(root,1,1.2,13,1.25,.25,1.5,M.steel);cyl(root,1,2,13,.22,.22,.5,M.yellow);
 for(let i=0;i<3;i++){let blade=box(root,1,3.2,13,.22,2.2,.16,M.blade);blade.rotation.z=i*Math.PI*2/3}
- // exterior greenery, trees and small turbine silhouettes
+ // Exterior: marked parking, access road, loading apron and pedestrian lobby
+let road=box(root,0,-.17,25,58,.12,8,mat('#7d8983'));road.receiveShadow=true;
+for(let i=0;i<12;i++){box(root,-24+i*4.35,-.08,20,3.6,.035,2.2,M.white);box(root,-24+i*4.35,-.075,21.4,3.6,.035,.08,M.white)}
+box(root,0,.08,17.6,58,.12,4.2,M.concrete);
+for(let x of [-22,22]){cyl(root,x,.6,17.5,.18,.18,1.2,M.yellow);ball(root,x,1.25,17.5,.28,.28,.28,M.white)}
+for(let x of [-10,-6])box(root,x,2.5,17,.16,5,.16,M.steel);
+box(root,-8,5,17,5,.18,3.5,M.steel);box(root,-8,2,17.1,3.7,3.8,.08,M.glass);
+// exterior greenery, trees and small turbine silhouettes
 for(let i=0;i<14;i++){let x=-29+(i%7)*9,z=(i<7?-23:23);cyl(root,x,.9,z,.22,.3,1.8,mat('#725c46'));ball(root,x,2.1,z,1.15,1.35,1.15,mat('#6f9d72'))}
 for(let i=0;i<3;i++){let x=-27+i*8; cyl(root,x,4,27,.18,.18,8,M.white);cyl(root,x,8,27,.65,.65,.35,M.steel);for(let j=0;j<3;j++){let b=box(root,x,10,27,.18,3,.12,M.white);b.rotation.z=j*2.094}}
 // department descriptions and camera positions
