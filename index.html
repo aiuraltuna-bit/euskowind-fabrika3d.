@@ -1,64 +1,130 @@
 <!doctype html>
-<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102a25"><title>Euskowind | 3D fabrika birtuala</title>
+<html lang="eu"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e9eee7"><title>Euskowind · Fabrikaren bisita 3D</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1715;--line:#315047;--mint:#9be2bd}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f7f4;font:15px/1.45 system-ui,sans-serif}header{padding:16px 22px;background:#10231f;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0;color:var(--mint)}header p{margin:3px 0;color:#b8c9c1}.layout{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 70px)}aside{padding:16px;background:#10201d;border-right:1px solid var(--line);overflow:auto}aside h2{font-size:14px;color:var(--mint)}.zones{display:grid;gap:7px}.zones button,.tools button{border:1px solid var(--line);background:#19332d;color:#edf6f1;border-radius:9px;padding:10px;text-align:left;cursor:pointer}.zones button.active,.zones button:hover,.tools button:hover{background:#285344}.zones small{display:block;color:#b8c9c1;font-size:11px}.info{margin-top:14px;border:1px solid var(--line);background:#142b25;border-radius:12px;padding:13px}.info h3{margin:0 0 7px;color:var(--mint)}.info p,.notice{font-size:12px;color:#d0ddd6}.tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.tools button{font-size:12px}.stage{position:relative;min-width:0;min-height:650px;background:#101d19}#view{position:absolute;inset:0;width:100%;height:100%;display:block}.hud{position:absolute;left:15px;top:14px;pointer-events:none;background:#0d201bd9;border:1px solid #41675a;border-radius:10px;padding:10px 13px;font-size:12px}.hud b{color:var(--mint)}.hint{position:absolute;bottom:14px;left:15px;right:15px;text-align:center;color:#d4e1da;font-size:12px}.notice{color:#9eb3a8}@media(max-width:850px){.layout{grid-template-columns:1fr}.stage{order:1;min-height:520px}aside{order:2;border:0;border-top:1px solid var(--line)}.zones{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:430px){.zones{grid-template-columns:1fr}.stage{min-height:430px}}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root{--ink:#20352d;--muted:#718078;--green:#477b5d;--pale:#e9eee7;--line:#dce4da}
+*{box-sizing:border-box}body{margin:0;background:#e9eee7;color:var(--ink);font:14px 'DM Sans',sans-serif;overflow:hidden}
+.app{height:100dvh;display:grid;grid-template-columns:310px 1fr;padding:14px;gap:14px}
+.panel{background:#f8faf6;border:1px solid #fff;border-radius:26px;padding:22px;display:flex;flex-direction:column;box-shadow:0 12px 40px #253c2b0d;z-index:2;min-height:0}
+.brand{display:flex;align-items:center;gap:11px}.mark{width:42px;height:42px;border-radius:15px;background:#dcebdd;display:grid;place-items:center;color:#3e7652;font-size:23px}
+.brand b{font:800 17px Manrope,sans-serif;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:1.6px;color:#71907a;margin:27px 0 9px}
+h1{font:800 26px/1.1 Manrope,sans-serif;letter-spacing:-1px;margin:0 0 8px} .intro{color:var(--muted);font-size:12px;line-height:1.55;margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 3px}.stat{background:#edf3eb;border-radius:15px;padding:11px}.stat strong{font:700 19px Manrope}.stat span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+nav{display:grid;gap:6px;overflow:auto;padding-right:2px}.navbtn{border:0;background:transparent;border-radius:14px;padding:10px 11px;text-align:left;display:flex;gap:10px;align-items:center;color:#52645a;cursor:pointer;font:600 12px 'DM Sans';transition:.2s}.navbtn:hover{background:#edf3eb}.navbtn.active{background:#dcebdd;color:#285d3b}.num{width:26px;height:26px;border-radius:9px;background:#fff;display:grid;place-items:center;color:#72917b;font-size:10px}.navbtn.active .num{background:#477b5d;color:white}
+.bottom{margin-top:auto;padding-top:14px}.note{font-size:10px;line-height:1.5;color:#819087;background:#eef2ec;border-radius:13px;padding:11px}
+.scene{position:relative;min-width:0;min-height:0;border-radius:28px;overflow:hidden;background:linear-gradient(145deg,#dce8df,#cbd9ce);box-shadow:0 12px 40px #253c2b12}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+.topbar{position:absolute;left:20px;right:20px;top:18px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:12px}
+.pill{background:#f8faf0e8;border:1px solid #fff;border-radius:100px;padding:10px 15px;color:#476351;font-size:11px;font-weight:700;box-shadow:0 5px 20px #334c3610;backdrop-filter:blur(12px)}
+.actions{display:flex;gap:7px;pointer-events:auto}.action{border:1px solid #fff;background:#f8faf0e8;color:#476351;border-radius:100px;padding:10px 13px;font:600 11px 'DM Sans';cursor:pointer}.action:hover{background:white}
+.caption{position:absolute;left:22px;bottom:22px;max-width:min(440px,calc(100% - 44px));background:#f8faf0ed;border:1px solid #fff;border-radius:20px;padding:15px 18px;backdrop-filter:blur(14px);box-shadow:0 10px 30px #334c3610}
+.caption small{color:#71907a;font-size:9px;font-weight:700;letter-spacing:1.5px}.caption h2{font:800 19px Manrope;margin:4px 0}.caption p{margin:0;color:#718078;font-size:11px;line-height:1.45}
+.hint{position:absolute;right:20px;bottom:22px;background:#294637d9;color:#edf6eb;border-radius:100px;padding:10px 14px;font-size:10px}
+@media(max-width:850px){body{overflow:auto}.app{height:auto;min-height:100dvh;grid-template-columns:1fr;padding:9px;gap:9px}.panel{padding:16px;border-radius:20px}.eyebrow{margin-top:16px}.stats{margin:10px 0}.panel h1{font-size:22px}.navwrap{max-height:160px}.navbtn{padding:7px}.bottom{display:none}.scene{height:64vh;min-height:440px;border-radius:20px;order:-1}.topbar{left:10px;right:10px;top:10px}.pill{font-size:9px;padding:8px 10px}.action{font-size:9px;padding:8px 10px}.caption{left:10px;bottom:10px;padding:11px 13px}.caption h2{font-size:16px}.hint{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head><body>
-<header><h1>EUSKOWIND · FABRIKA 3D</h1><p>Zumaia · Energia txikia, etorkizun handia</p></header>
-<div class="layout"><aside><h2>SAILAK IKUSI</h2><nav class="zones" id="zones"></nav><div class="info"><h3 id="zoneTitle">Fabrika osoa</h3><p id="zoneDesc">12.000 m²-ko ekoizpen-eraikin kontzeptuala. Aukeratu sail bat.</p></div><div class="tools"><button id="overview">Ikuspegi orokorra</button><button id="reset">Kamera berrezarri</button><button id="labels">Etiketak erakutsi/ezkutatu</button></div><p class="notice">3D irudikapen hau ikasgelako proiektuaren simulazio kontzeptuala da; ez da plano tekniko ziurtatua.</p></aside>
-<main class="stage"><canvas id="view"></canvas><div class="hud"><b id="hudName">Euskowind fabrika</b><br><span id="hudMeta">12.000 m² · 2 txanda · 4 zamalanetarako ate</span></div><div class="hint">Arrastatu kamera biratzeko · Gurpila/pintza zoom egiteko · Aukeratu sailak ezkerrean</div></main></div>
+<div class="app">
+<aside class="panel">
+ <div class="brand"><div class="mark">✳</div><div><b>EUSKOWIND</b><small>Zumaia · Fabrika birtuala</small></div></div>
+ <div class="eyebrow">BISITA INTERAKTIBOA</div>
+ <h1>Energia garatzen den lekua.</h1>
+ <p class="intro">Arakatu fabrika, ezagutu sailak eta ikusi EW-400 aerosorgailuaren ekoizpen-prozesua.</p>
+ <div class="stats"><div class="stat"><strong>12.000</strong><span>m²-ko fabrika</span></div><div class="stat"><strong>2</strong><span>ekoizpen-txanda</span></div></div>
+ <div class="eyebrow">AUKERATU SAILA</div>
+ <nav id="zones" class="navwrap"></nav>
+ <div class="bottom"><div class="note">Kontzeptu-diseinu akademikoa. Makineria, espazioak eta ekoizpen-datuak proiektuaren simulazioak dira; ez dira instalazio erreal baten plano teknikoak.</div></div>
+</aside>
+<main class="scene">
+ <canvas id="view"></canvas>
+ <div class="topbar"><div class="pill" id="location">FABRIKA OSOA · IKUSPEGI PANORAMIKOA</div><div class="actions"><button class="action" id="home">Ikuspegi osoa</button><button class="action" id="labels">Etiketak</button></div></div>
+ <div class="caption"><small id="tag">EUSKOWIND · 01</small><h2 id="title">Fabrika osoa</h2><p id="desc">Diseinu ireki eta argitsua, ekoizpen-eremuak modu naturalean lotzen dituena.</p></div>
+ <div class="hint">Arrastatu biratzeko · Scrolla zoom egiteko · Sakatu sail bat</div>
+</main>
+</div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-const canvas=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x101d19);scene.fog=new THREE.Fog(0x101d19,55,115);
-const camera=new THREE.PerspectiveCamera(48,1,.1,250);camera.position.set(34,28,38);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;
-const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,1,0);controls.maxPolarAngle=Math.PI*.48;controls.minDistance=8;controls.maxDistance=90;
-scene.add(new THREE.HemisphereLight(0xc9e7dc,0x29352f,2));const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-20,35,25);sun.castShadow=true;scene.add(sun);
-const M={floor:new THREE.MeshStandardMaterial({color:0x7d8981}),steel:new THREE.MeshStandardMaterial({color:0x4c5d59,metalness:.65,roughness:.4}),green:new THREE.MeshStandardMaterial({color:0x3c9b6a}),blue:new THREE.MeshStandardMaterial({color:0x477fa5}),yellow:new THREE.MeshStandardMaterial({color:0xe1b34d}),orange:new THREE.MeshStandardMaterial({color:0xd7793d}),dark:new THREE.MeshStandardMaterial({color:0x26312e}),white:new THREE.MeshStandardMaterial({color:0xe2e7e2}),glass:new THREE.MeshStandardMaterial({color:0x6e9e9a,transparent:true,opacity:.4}),blade:new THREE.MeshStandardMaterial({color:0xdfe9e2})};
+const canvas=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color('#d7e4d9');scene.fog=new THREE.Fog('#d7e4d9',48,100);
+const camera=new THREE.PerspectiveCamera(42,1,.1,180);camera.position.set(31,26,34);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,1,0);controls.maxPolarAngle=1.42;controls.minDistance=9;controls.maxDistance=75;
+scene.add(new THREE.HemisphereLight(0xf5fff2,0x718475,2.1));const sun=new THREE.DirectionalLight(0xfff3d9,3);sun.position.set(-18,35,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,rough=.7,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+const M={grass:mat('#a9c5a6'),floor:mat('#d7ded4'),concrete:mat('#aebbb0'),green:mat('#4b8c63'),mint:mat('#a8cdb2'),steel:mat('#71847e',.38,.7),dark:mat('#344740',.4,.4),white:mat('#f2f2e8'),yellow:mat('#e6b95e'),orange:mat('#d88955'),blue:mat('#6c9da1'),glass:new THREE.MeshStandardMaterial({color:'#a6c9c4',transparent:true,opacity:.32,roughness:.2}),blade:mat('#e9eee6',.4,.2),rubber:mat('#37423e')};
 const root=new THREE.Group();scene.add(root);const zones=[];
-function box(p,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
-function cyl(p,x,y,z,r,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,18),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o}
-function label(p,t,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=100;const q=c.getContext('2d');q.fillStyle='#10231fe8';q.fillRect(0,0,512,100);q.strokeStyle='#8fd5ac';q.lineWidth=5;q.strokeRect(3,3,506,94);q.fillStyle='white';q.font='bold 34px sans-serif';q.textAlign='center';q.fillText(t,256,64);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.position.set(x,y,z);s.scale.set(8,1.55,1);p.add(s)}
-function station(p,x,z,t,col=0x5dbb8a){const g=new THREE.Group();g.position.set(x,0,z);p.add(g);box(g,0,.65,0,3.8,1.2,2.4,M.steel);box(g,0,1.45,0,2.7,.45,1.7,new THREE.MeshStandardMaterial({color:col}));cyl(g,-1.15,1.8,0,.48,.55,M.yellow);box(g,1.3,1.6,0,.45,1.5,.45,M.orange);label(g,t,0,3,0);return g}
-function cnc(p,x,z,t){let g=station(p,x,z,t,0x4c91a5);box(g,0,2.15,0,2.3,.8,1.8,M.white);box(g,0,2.65,.2,.3,.35,.3,M.yellow)}
-function robot(p,x,z,t){let g=new THREE.Group();g.position.set(x,0,z);p.add(g);box(g,0,.35,0,1.7,.7,1.7,M.dark);cyl(g,0,1.1,0,.38,.9,M.yellow);let a=box(g,.65,1.8,0,1.5,.32,.32,M.orange);a.rotation.z=-.55;let b=box(g,1.45,2.4,0,1.1,.25,.25,M.yellow);b.rotation.z=.6;label(g,t,0,3.5,0)}
-function conveyor(p,x,z,len,t){box(p,x,.8,z,len,.3,1.4,M.dark);for(let i=0;i<Math.floor(len/1.3);i++)cyl(p,x-len/2+1+i*1.3,1,z,.35,1.25,M.steel).rotation.z=Math.PI/2;label(p,t,x,2.2,z)}
+function add(p,g){p.add(g);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g}
+function box(p,x,y,z,w,h,d,m,r=0){let mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);if(r)mesh.rotation.y=r;return add(p,mesh)}
+function ball(p,x,y,z,sx,sy,sz,m){let o=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);return add(p,o)}
+function cyl(p,x,y,z,rt,rb,h,m,seg=24){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);return add(p,o)}
+function tube(p,points,rad,m){let curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));return add(p,new THREE.Mesh(new THREE.TubeGeometry(curve,48,rad,8,false),m))}
+function roundedPad(p,x,z,w,d,color){let o=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.18,64),mat(color));o.position.set(x,.04,z);o.scale.set(w/2,.12,d/2);return add(p,o)}
+function textSprite(p,txt,x,y,z){let c=document.createElement('canvas');c.width=512;c.height=128;let q=c.getContext('2d');q.fillStyle='#f8faf0';q.beginPath();q.roundRect(8,8,496,112,30);q.fill();q.fillStyle='#355d45';q.font='700 36px sans-serif';q.textAlign='center';q.fillText(txt,256,78);let tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;let s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));s.position.set(x,y,z);s.scale.set(7,1.75,1);add(p,s);return s}
+function machine(p,x,z,name,color='#4b8c63'){let g=new THREE.Group();g.position.set(x,0,z);add(p,g);roundedPad(g,0,0,4.2,3.2,'#d4ded2');box(g,0,.8,0,3.1,1.25,2.1,M.steel);box(g,0,1.65,0,2.4,.55,1.65,mat(color));ball(g,-1.05,1.9,0,.55,.42,.55,M.yellow);box(g,1.1,1.75,.15,.55,1.35,.55,M.dark);cyl(g,1.1,2.5,.15,.28,.28,.25,M.yellow);textSprite(g,name,0,3.25,0);return g}
+function robot(p,x,z,name){let g=new THREE.Group();g.position.set(x,0,z);add(p,g);roundedPad(g,0,0,3.3,3.3,'#e4d9c8');cyl(g,0,.45,0,.8,.8,.7,M.dark);cyl(g,0,1.1,0,.5,.5,.7,M.yellow);let a=box(g,.65,1.75,0,1.65,.32,.38,M.orange);a.rotation.z=-.55;ball(g,1.35,2.25,0,.35,.35,.35,M.steel);let b=box(g,1.8,2.55,0,1.2,.22,.28,M.yellow);b.rotation.z=.45;let tip=cyl(g,2.25,2.9,0,.09,.16,.7,M.orange);tip.rotation.z=.7;textSprite(g,name,0,3.55,0);g.userData.arm=a;return g}
+function conveyor(p,x,z,name){let g=new THREE.Group();g.position.set(x,0,z);add(p,g);roundedPad(g,0,0,13,3.3,'#dbe5d8');box(g,0,.75,0,11.5,.35,1.8,M.dark);for(let i=0;i<9;i++){let roll=cyl(g,-5.1+i*1.28,.78,0,.22,.22,1.75,M.steel);roll.rotation.x=Math.PI/2;roll.userData.roll=true}for(let i=0;i<3;i++){let n=box(g,-3.6+i*3.4,1.35,0,1.3,1.1,1.15,i===1?M.green:M.white);n.userData.product=true}textSprite(g,name,0,2.35,0);return g}
+function arch(p,x,z,w,h){let pts=[];for(let i=0;i<=24;i++){let a=Math.PI*i/24;pts.push([x+Math.cos(a)*w/2,1.5+Math.sin(a)*h,z])}tube(p,pts,.14,M.steel)}
+// landscaped site and soft-edged building footprint
+let ground=new THREE.Mesh(new THREE.CircleGeometry(38,80),M.grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.3;add(root,ground);
+let slab=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,96),M.floor);slab.scale.set(26,.5,18);slab.position.y=-.05;add(root,slab);
+// Curved glass perimeter and arched roof ribs, leaving the front open for the visit
+for(let x=-23;x<=23;x+=5.7){arch(root,x,-15,4.8,5);arch(root,x,15,4.8,5)}
+for(let x=-23;x<=23;x+=5.7){cyl(root,x,3,-15,.14,.14,6,M.steel);cyl(root,x,3,15,.14,.14,6,M.steel)}
+// glass wall strips with gaps between departments
+for(let x=-20;x<=20;x+=8){box(root,x,2.2,-15,.12,4.2,5.5,M.glass);box(root,x,2.2,15,.12,4.2,5.5,M.glass)}
+// warm skylight bars
+for(let x=-18;x<=18;x+=9){box(root,x,7,0,5,.12,22,M.glass)}
+// floor lanes
+for(let z=-10;z<=10;z+=10){box(root,0,.22,z,46,.08,.12,M.white)}
+// receiving
+roundedPad(root,-18,-9,10,8,'#c7d9d0');textSprite(root,'MATERIALEN HARRERA',-18,3,-9);
+for(let i=0;i<4;i++){box(root,-21+i*2,.7,-10,1.4,1.3,1.5,M.yellow);box(root,-21+i*2,.7,-7,1.4,1.3,1.5,M.white)}
+// CNC islands
+roundedPad(root,-8,-9,12,8,'#d7e2d6');let c1=machine(root,-11,-10,'TORNU CNC 01','#5f9a91');machine(root,-5,-10,'TORNU CNC 02','#5f9a91');machine(root,-11,-5,'FRESATZE CNC 01','#648e9a');machine(root,-5,-5,'FRESATZE CNC 02','#648e9a');machine(root,-11,0,'FRESATZE CNC 03','#648e9a');
+machine(root,-3,1,'ZULAGAILUAK','#7e9d72');
+// laser and welding
+roundedPad(root,4,-9,8,8,'#e6ddd0');let laser=machine(root,4,-9,'LASER ZUNTZA 3kW','#6d91a4');box(laser,0,2.2,0,1.8,.12,1.5,M.orange);
+let r1=robot(root,12,-10,'SOLDADURA ROBOT 01'),r2=robot(root,18,-10,'SOLDADURA ROBOT 02');
+// composites and 3D printers
+roundedPad(root,5,4,16,8,'#d9e8dc');textSprite(root,'MATERIAL KONPOSATUAK',5,4,8);
+for(let i=0;i<3;i++){let g=new THREE.Group();g.position.set(-1+i*5,0,3);add(root,g);box(g,0,.55,0,3.6,1,2.2,M.steel);let blade=ball(g,0,1.25,0,2.1,.17,.42,M.blade);blade.rotation.z=.08;textSprite(g,'PALA MOLDEA',0,2.5,0)}
+for(let i=0;i<2;i++){let g=machine(root,1+i*5,9,'3D INPRIMAKETA','#7b9cc0');box(g,0,2.45,0,1.5,.85,1.4,M.white);box(g,0,2.95,0,.8,.12,.8,M.blue)}
+// twin assembly lines
+let line1=conveyor(root,17,0,'MUNTAIA-LERROA 01'),line2=conveyor(root,17,7,'MUNTAIA-LERROA 02');
+for(let i=0;i<3;i++){cyl(root,13+i*4,2.2,3,1,.8,1.6,M.green);cyl(root,13+i*4,3.1,3,.18,.18,.5,M.steel)}
+// quality island
+roundedPad(root,-18,8,11,8,'#e8e1cf');textSprite(root,'KALITATE-KONTROLA',-18,3,8);machine(root,-20,7,'CMM KRONOS','#b39b6a');machine(root,-15,7,'AZKEN PROBAK','#b39b6a');
+// warehouse racks
+roundedPad(root,23,-9,8,9,'#d9e0d7');textSprite(root,'BILTEGIA',23,4,-9);
+for(let r=0;r<3;r++){box(root,20+r*2.5,1.2,-12, .14,2.5,6,M.steel);box(root,20+r*2.5,2.3,-12,.14,.14,6,M.orange);for(let i=0;i<3;i++)box(root,20+r*2.5,1.1,-14+i*2,.9,1,1.1,M.yellow)}
+// office glass pavilion and showroom
+roundedPad(root,-21,1,7,5,'#d8e6de');box(root,-21,1.5,1,7,3,4,M.glass);box(root,-21,3,1,7,.15,4,M.steel);textSprite(root,'BULEGOAK · I+G',-21,4.2,1);
+roundedPad(root,1,13,7,4,'#e4eadf');textSprite(root,'EW-400 ERAKUSKETA',1,3.5,13);cyl(root,1,1.2,13,1.25,.25,1.5,M.steel);cyl(root,1,2,13,.22,.22,.5,M.yellow);
+for(let i=0;i<3;i++){let blade=box(root,1,3.2,13,.22,2.2,.16,M.blade);blade.rotation.z=i*Math.PI*2/3}
+ // exterior greenery, trees and small turbine silhouettes
+for(let i=0;i<14;i++){let x=-29+(i%7)*9,z=(i<7?-23:23);cyl(root,x,.9,z,.22,.3,1.8,mat('#725c46'));ball(root,x,2.1,z,1.15,1.35,1.15,mat('#6f9d72'))}
+for(let i=0;i<3;i++){let x=-27+i*8; cyl(root,x,4,27,.18,.18,8,M.white);cyl(root,x,8,27,.65,.65,.35,M.steel);for(let j=0;j<3;j++){let b=box(root,x,10,27,.18,3,.12,M.white);b.rotation.z=j*2.094}}
+// department descriptions and camera positions
 function zone(id,name,desc,pos,target){zones.push({id,name,desc,pos:new THREE.Vector3(...pos),target:new THREE.Vector3(...target)})}
-box(root,0,-.4,0,52,.8,34,M.floor);
-for(let x=-25;x<=25;x+=5)box(root,x,.02,0,.08,.04,33,M.white||M.steel);
-for(let z=-16;z<=16;z+=5)box(root,0,.025,z,51,.04,.08,M.steel);
-// Building structure, open roof for visibility
-for(let x=-26;x<=26;x+=6){box(root,x,5,-17,.35,10,.35,M.steel);box(root,x,5,17,.35,10,.35,M.steel);box(root,x,10,0,.35,.35,34,M.green)}
-for(let z=-17;z<=17;z+=6){box(root,-27,5,z,.35,10,.35,M.steel);box(root,27,5,z,.35,10,.35,M.steel)}
-const receiving=new THREE.Group();root.add(receiving);box(receiving,-21,.35,-10,9,.7,10,M.blue);for(let i=0;i<4;i++){box(receiving,-24+i*2,.9,-11,1.5,1.1,2,M.yellow);box(receiving,-24+i*2,.9,-7,1.5,1.1,2,M.white)}label(receiving,'MATERIAL LEHENAK',-21,4,-10);
-const cncArea=new THREE.Group();root.add(cncArea);cnc(cncArea,-12,-11,'TORNU CNC 1');cnc(cncArea,-5,-11,'TORNU CNC 2');cnc(cncArea,-12,-5,'FRESATZE CNC 1');cnc(cncArea,-5,-5,'FRESATZE CNC 2');cnc(cncArea,-12,1,'FRESATZE CNC 3');station(cncArea,-5,1,'ZULAGAILUAK',0x789b75);
-let laser=station(root,2,-11,'LASER ZUNTZA 3 kW',0x6e9cbd);box(laser,0,2.5,0,2.1,.35,1.5,M.orange);
-const weld=new THREE.Group();root.add(weld);robot(weld,7,-11,'SOLDADURA ROBOT 1');robot(weld,13,-11,'SOLDADURA ROBOT 2');
-const composite=new THREE.Group();root.add(composite);for(let i=0;i<3;i++){let g=station(composite,3+i*5,-3,'PALA MOLDEAK',0x4a9c7b);let blade=new THREE.Mesh(new THREE.CapsuleGeometry(.28,4,4,8),M.blade);blade.rotation.z=Math.PI/2;blade.position.set(0,2,0);g.add(blade)}
-for(let i=0;i<3;i++){let p=station(composite,3+i*5,4,'INPRIMAKETA 3D',0x7d9ed1);box(p,0,2.2,0,1.6,1.1,1.5,M.white);box(p,0,2.85,0,1.1,.12,1.1,M.blue)}
-const assembly=new THREE.Group();root.add(assembly);conveyor(assembly,16,0,13,'MUNTAKETA-LERROA 1');conveyor(assembly,16,7,13,'MUNTAKETA-LERROA 2');for(let i=0;i<3;i++){cyl(assembly,12+i*4,1.65,0,1.2,2.5,M.green);box(assembly,12+i*4,3,0,1.4,.4,1.4,M.white)}
-const quality=new THREE.Group();root.add(quality);box(quality,-19,.3,9,13,.6,7,M.yellow);box(quality,-19,1.4,9,3,2,2,M.white);cyl(quality,-19,3,9,1.2,.3,M.orange);label(quality,'KALITATEA · CMM',-19,4.2,9);station(quality,-24,13,'NEURKETA 3D',0xd6aa52);station(quality,-15,13,'PROBAK',0xd6aa52);
-const warehouse=new THREE.Group();root.add(warehouse);for(let r=0;r<3;r++)for(let i=0;i<5;i++){box(warehouse,19+i*1.5,.8,-12+r*3,1.2,1.5,1.3,M.orange);box(warehouse,19+i*1.5,2.5,-12+r*3,1.2,1.5,1.3,M.yellow)}label(warehouse,'BILTEGIA',22,5,-8);
-station(root,22,10,'BIDALKETAK',0x659bc6);
-const office=new THREE.Group();root.add(office);box(office,-22,1.4,1,8,2.8,5,M.glass);box(office,-22,2.9,1,8,.2,5,M.steel);label(office,'BULEGOAK · I+G',-22,5,1);station(office,-22,0,'PROTOTIPATZEA',0x7a9ac8);
-const show=station(root,1,12,'EW-400 ERAKUSKETA',0x5aa87c);cyl(show,0,3.4,0,1.3,.5,M.white);cyl(show,0,4.2,0,.3,1.4,M.steel);for(let i=0;i<3;i++){let bl=box(show,0,5.1,0,.28,2.3,.16,M.blade);bl.rotation.z=i*Math.PI*2/3}
-zone('overview','Fabrika osoa','12.000 m²-ko eraikina: harrera, mekanizazioa, osagaiak, muntaia, kalitatea, biltegia eta bulegoak.',[34,28,38],[0,1,0]);
-zone('receiving','Materialen harrera','Lehengaiak jasotzeko eta ikuskatze-eremua; paletak eta barne-logistika.',[-31,18,-20],[-21,1,-10]);
-zone('cnc','Mekanizazioa','2 tornu CNC, 3 fresatzeko makina CNC eta zulaketa-estazioa.',[-18,15,-18],[-9,1,-5]);
-zone('laser','Laser bidezko ebaketa','3 kW-ko zuntz-laser bidezko ebaketa-gunea.',[1,13,-19],[2,1,-11]);
-zone('welding','Soldadura robotizatua','Bi soldadura-zelula robotizatuen irudikapena.',[12,13,-20],[10,1,-11]);
-zone('composite','Palen fabrikazioa','Material konposatuen moldeak eta prototipoetarako 3D inprimagailuak.',[8,14,0],[8,1,0]);
-zone('assembly','Muntaia eta probak','Bi muntaia-lerro eta EW-400 osagaien muntaketa.',[22,16,1],[16,1,3]);
-zone('quality','Kalitatea','CMM neurketa-sistema, dimentsio-kontrola eta azken ikuskapena.',[-25,13,18],[-19,1,10]);
-zone('warehouse','Biltegia eta bidalketak','Amaitutako produktuen biltegiratzea eta paketatzea.',[31,16,-14],[22,1,-8]);
-zone('office','Bulegoak eta I+G','Administrazioa, ingeniaritza, diseinua eta prototipoen garapena.',[-31,12,4],[-22,1,1]);
-zone('showroom','EW-400 erakusketa','Euskowind EW-400 mini-aerosorgailuaren erakusketa kontzeptuala.',[2,12,20],[1,2,12]);
-let active='overview',showLabels=true;const nav=document.querySelector('#zones');
-zones.forEach(z=>{let b=document.createElement('button');b.innerHTML=z.name+'<small>'+z.desc.slice(0,55)+'…</small>';b.onclick=()=>go(z.id);b.dataset.id=z.id;nav.appendChild(b)});
-function go(id){let z=zones.find(a=>a.id===id);if(!z)return;active=id;camera.position.copy(z.pos);controls.target.copy(z.target);document.querySelector('#zoneTitle').textContent=z.name;document.querySelector('#zoneDesc').textContent=z.desc;document.querySelector('#hudName').textContent=z.name;document.querySelector('#hudMeta').textContent='Sailaren ikuspegi zehatza · Euskowind 3D';document.querySelectorAll('.zones button').forEach(b=>b.classList.toggle('active',b.dataset.id===id))}
-document.querySelector('#overview').onclick=()=>go('overview');document.querySelector('#reset').onclick=()=>go(active);document.querySelector('#labels').onclick=()=>{showLabels=!showLabels;root.traverse(o=>{if(o.isSprite)o.visible=showLabels})};
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();go('overview');
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+zone('overview','Fabrika osoa','Diseinu ireki eta argitsua: harrera, mekanizazioa, osagaien fabrikazioa, muntaia eta logistika.',[31,26,34],[0,1,0]);
+zone('receiving','Materialen harrera','Lehengaiak jasotzeko, sailkatzeko eta lehen ikuskapena egiteko gunea.',[-26,14,-18],[-18,1,-9]);
+zone('cnc','Mekanizazioa','Bi tornu CNC, hiru fresatzeko makina eta zulaketa-estazioa.',[-13,13,-17],[-8,1,-7]);
+zone('laser','Laser ebaketa','3 kW-ko zuntz-laser bidezko ebaketa-gunea.',[2,11,-16],[4,1,-9]);
+zone('welding','Soldadura robotizatua','Bi soldadura-zelula robotizatu, metalezko egituren prozesurako.',[16,12,-17],[15,1,-10]);
+zone('composite','Palen fabrikazioa','Material konposatuen moldeak eta prototipoetarako 3D inprimagailuak.',[4,14,12],[4,1,5]);
+zone('assembly','Muntaia-lerroak','Bi muntaia-lerro, aerosorgailuaren osagaien integraziorako.',[24,14,9],[17,1,4]);
+zone('quality','Kalitatea','CMM neurketa-ekipoa eta azken ikuskapenaren eremua.',[-24,12,14],[-18,1,8]);
+zone('warehouse','Biltegia','Produktu amaituen biltegiratzea, paketatzea eta bidalketak.',[30,13,-15],[23,1,-9]);
+zone('office','Bulegoak eta I+G','Administrazioa, ingeniaritza, diseinua eta prototipoen garapena.',[-29,11,4],[-21,1,1]);
+zone('showroom','EW-400 erakusketa','Euskowind EW-400 mini-aerosorgailuaren erakusketa kontzeptuala.',[4,10,22],[1,1,13]);
+const nav=document.querySelector('#zones');let active='overview',showLabels=true;
+zones.forEach((z,i)=>{let b=document.createElement('button');b.className='navbtn';b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span><span>'+z.name+'</span>';b.onclick=()=>go(z.id);b.dataset.id=z.id;nav.appendChild(b)});
+function go(id){let z=zones.find(a=>a.id===id);if(!z)return;active=id;camera.position.copy(z.pos);controls.target.copy(z.target);document.querySelector('#location').textContent=z.name.toUpperCase()+' · SAILAREN BISITA';document.querySelector('#tag').textContent='EUSKOWIND · '+String(zones.indexOf(z)+1).padStart(2,'0');document.querySelector('#title').textContent=z.name;document.querySelector('#desc').textContent=z.desc;document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.id===id))}
+document.querySelector('#home').onclick=()=>go('overview');document.querySelector('#labels').onclick=()=>{showLabels=!showLabels;root.traverse(o=>{if(o.isSprite)o.visible=showLabels})};
+// animate selected mechanical details
+const clock=new THREE.Clock();function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();go('overview');
+function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();if(r1.userData.arm)r1.userData.arm.rotation.z=Math.sin(t*.7)*.12-.55;if(r2.userData.arm)r2.userData.arm.rotation.z=Math.sin(t*.7+1)*.12-.55;controls.update();renderer.render(scene,camera)}animate();
 </script></body></html>
