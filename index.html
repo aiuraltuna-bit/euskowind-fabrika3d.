@@ -41,7 +41,7 @@ nav{display:grid;gap:6px;overflow:auto;padding-right:2px}.navbtn{border:0;backgr
 <main class="scene">
  <canvas id="view"></canvas>
  <div class="topbar"><div class="pill" id="location">FABRIKA OSOA · IKUSPEGI PANORAMIKOA</div><div class="actions"><button class="action" id="home">Ikuspegi osoa</button><button class="action" id="labels">Etiketak</button></div></div>
- <div class="caption"><small id="tag">EUSKOWIND · 01</small><h2 id="title">Fabrika osoa</h2><p id="desc">Diseinu ireki eta argitsua, ekoizpen-eremuak modu naturalean lotzen dituena.</p></div>
+ <div class="caption"><small id="tag">EUSKOWIND · 01</small><h2 id="title">Fabrika osoa</h2><p id="desc">Fabrika industrial osoa: fatxada, estalki kurbatua, logistika-kanpoaldea eta makineria espezializatua.</p></div>
  <div class="hint">Arrastatu biratzeko · Scrolla zoom egiteko · Sakatu sail bat</div>
 </main>
 </div>
@@ -64,18 +64,42 @@ function tube(p,points,rad,m){let curve=new THREE.CatmullRomCurve3(points.map(v=
 function roundedPad(p,x,z,w,d,color){let o=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.18,64),mat(color));o.position.set(x,.04,z);o.scale.set(w/2,.12,d/2);return add(p,o)}
 function textSprite(p,txt,x,y,z){let c=document.createElement('canvas');c.width=512;c.height=128;let q=c.getContext('2d');q.fillStyle='#f8faf0';q.beginPath();q.roundRect(8,8,496,112,30);q.fill();q.fillStyle='#355d45';q.font='700 36px sans-serif';q.textAlign='center';q.fillText(txt,256,78);let tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;let s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));s.position.set(x,y,z);s.scale.set(7,1.75,1);add(p,s);return s}
 function machine(p,x,z,name,color='#4b8c63'){
- let g=new THREE.Group();g.position.set(x,0,z);add(p,g);roundedPad(g,0,0,4.5,3.7,'#d4ded2');
- box(g,0,.42,0,3.8,.65,2.8,M.dark);box(g,0,1.65,-.12,3.35,2.35,2.35,mat(color,.42,.35));
- box(g,0,1.72,1.08,2.45,1.12,.06,M.glass);
- box(g,-1.34,1.72,1.13,.12,1.42,.12,M.steel);box(g,1.34,1.72,1.13,.12,1.42,.12,M.steel);
- box(g,0,2.43,1.13,2.8,.12,.12,M.steel);box(g,0,1.02,1.13,2.8,.12,.12,M.steel);
- box(g,0,1.2,.35,1.8,.16,.9,M.steel);box(g,0,1.34,.38,.8,.18,.42,M.yellow);
- box(g,.45,2.08,.22,.35,.72,.35,M.dark);cyl(g,.45,1.68,.22,.13,.13,.22,M.yellow);
- box(g,1.95,1.25,.25,.55,1.75,.65,M.steel);box(g,1.95,1.62,.59,.38,.38,.035,M.glass);
- for(let i=0;i<3;i++)ball(g,1.95,1.25-i*.18,.61,.055,.055,.055,i===0?M.green:M.yellow);
- cyl(g,-1.25,2.95,-.65,.12,.12,.28,M.orange);cyl(g,-1.25,3.12,-.65,.17,.17,.12,M.yellow);
- for(let xx of [-1.4,1.4])for(let zz of [-.9,.9])box(g,xx,.18,zz,.28,.35,.3,M.dark);
- textSprite(g,name,0,3.65,0);return g
+ let g=new THREE.Group();g.position.set(x,0,z);add(p,g);roundedPad(g,0,0,4.7,3.8,'#d4ded2');
+ const isLathe=name.includes('TORNU'),isMill=name.includes('FRESATZE'),isDrill=name.includes('ZULAGAILU'),isLaser=name.includes('LASER');
+ // distinct industrial silhouettes rather than generic boxes
+ if(isLathe){
+  box(g,0,.42,0,4.1,.65,2.7,M.dark);box(g,0,1.35,-.1,3.8,1.75,2.35,mat(color,.42,.45));
+  box(g,0,1.35,1.1,3.0,1.15,.06,M.glass);box(g,-1.45,1.35,1.16,.12,1.35,.12,M.yellow);
+  box(g,1.45,1.35,1.16,.12,1.35,.12,M.yellow);
+  cyl(g,-1.15,1.35,.45,.62,.62,.32,M.steel,32);cyl(g,-1.15,1.35,.64,.34,.34,.12,M.yellow,32);
+  cyl(g,-1.15,1.35,.76,.1,.1,.22,M.dark,24);
+  box(g,.45,1.05,.05,.42,.55,.65,M.steel);box(g,1.1,1.05,.05,.38,.55,.65,M.steel);
+  cyl(g,.65,1.6,.05,.16,.16,.55,M.yellow);
+ }else if(isMill){
+  box(g,0,.38,0,4.1,.55,2.8,M.dark);box(g,-.85,1.75,-.15,1.25,2.8,2.15,mat(color,.4,.45));
+  box(g,-.85,1.8,.96,.9,1.35,.06,M.glass);box(g,-.85,3.15,-.1,1.45,.25,2.3,M.steel);
+  box(g,.55,1.05,.1,2.25,.25,1.75,M.steel);box(g,.55,1.27,.1,1.55,.16,1.2,M.yellow);
+  box(g,.55,1.68,-.25,.42,.75,.42,M.dark);cyl(g,.55,1.25,-.25,.13,.13,.45,M.steel);
+  box(g,1.85,1.1,.2,.48,1.55,.65,M.steel);box(g,1.85,1.6,.55,.3,.3,.04,M.glass);
+ }else if(isDrill){
+  box(g,0,.3,0,3.5,.4,2.8,M.dark);box(g,0,.65,0,2.8,.35,2.1,M.steel);
+  box(g,-.85,1.85,-.2,.35,2.6,.35,M.steel);box(g,-.2,3.05,-.2,1.7,.3,.45,M.steel);
+  box(g,.35,2.45,-.2,.85,.85,.8,mat(color,.4,.4));cyl(g,.35,1.8,.15,.13,.13,.9,M.yellow);
+  box(g,.35,1.05,.35,1.6,.16,1.1,M.steel);box(g,.35,1.2,.35,.45,.15,.45,M.dark);
+ }else if(isLaser){
+  box(g,0,.42,0,4.2,.6,3,M.dark);box(g,0,1.75,0,3.8,2.5,2.7,mat(color,.35,.45));
+  box(g,0,1.75,1.38,2.9,1.45,.05,M.glass);box(g,-1.55,1.75,1.42,.12,1.7,.12,M.yellow);
+  box(g,1.55,1.75,1.42,.12,1.7,.12,M.yellow);box(g,0,2.65,1.42,3.2,.12,.12,M.steel);
+  box(g,.15,2.35,-.2,.3,.35,.3,M.orange);
+ }else{
+  box(g,0,.42,0,3.8,.65,2.8,M.dark);box(g,0,1.65,0,3.25,2.25,2.35,mat(color,.42,.35));
+  box(g,0,1.72,1.08,2.45,1.12,.06,M.glass);box(g,0,1.2,.35,1.8,.16,.9,M.steel);
+  box(g,1.95,1.25,.25,.55,1.75,.65,M.steel);box(g,1.95,1.62,.59,.38,.38,.035,M.glass);
+ }
+ // emergency stop, status beacon and feet
+ cyl(g,-1.55,3.05,-.75,.12,.12,.25,M.orange);cyl(g,-1.55,3.2,-.75,.17,.17,.12,M.yellow);
+ for(let xx of [-1.5,1.5])for(let zz of [-.9,.9])box(g,xx,.16,zz,.3,.3,.3,M.dark);
+ textSprite(g,name,0,3.85,0);return g
 }
 function printer3D(p,x,z,name){
  let g=new THREE.Group();g.position.set(x,0,z);add(p,g);roundedPad(g,0,0,3.5,3.2,'#dbe5d8');
@@ -113,6 +137,20 @@ for(let i=0;i<3;i++){
 }
 box(root,-8,1.65,15.2,4.4,3.2,.28,M.glass);box(root,-8,3.35,15.15,5,.2,.4,M.steel);
 textSprite(root,'EUSKOWIND · FABRIKA',0,6.1,15.7);
+// Continuous arched industrial roof skin with translucent ridge lights
+const roofMat=new THREE.MeshStandardMaterial({color:'#dce4df',metalness:.28,roughness:.62,side:THREE.DoubleSide,transparent:true,opacity:.38,depthWrite:false});
+function roofY(z){return 5.25+2.35*(1-Math.pow(z/15,2))}
+for(let x0=-23;x0<23;x0+=2.3){
+ const verts=[],inds=[],steps=24;
+ for(let j=0;j<=steps;j++){let z=-15+30*j/steps;verts.push(x0,roofY(z),z,x0+2.3,roofY(z),z)}
+ for(let j=0;j<steps;j++){let k=j*2;inds.push(k,k+1,k+3,k,k+3,k+2)}
+ let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(inds);geo.computeVertexNormals();add(root,new THREE.Mesh(geo,roofMat));
+}
+for(let x=-22;x<=22;x+=5.5){
+ const pts=[];for(let j=0;j<=24;j++){let z=-15+30*j/24;pts.push([x,roofY(z)+.08,z])}tube(root,pts,.09,M.steel);
+}
+for(let z of [-8,-4,0,4,8]){let y=roofY(z)+.04;box(root,0,y,z,42,.08,.42,M.glass)}
+
 // warm skylight bars
 for(let x=-18;x<=18;x+=9){box(root,x,7,0,5,.12,22,M.glass)}
 // floor lanes
@@ -149,6 +187,26 @@ box(root,0,.08,17.6,58,.12,4.2,M.concrete);
 for(let x of [-22,22]){cyl(root,x,.6,17.5,.18,.18,1.2,M.yellow);ball(root,x,1.25,17.5,.28,.28,.28,M.white)}
 for(let x of [-10,-6])box(root,x,2.5,17,.16,5,.16,M.steel);
 box(root,-8,5,17,5,.18,3.5,M.steel);box(root,-8,2,17.1,3.7,3.8,.08,M.glass);
+// Exterior architecture: facade fins, company sign, loading apron and marked parking
+for(let x=-22;x<=22;x+=2.2){
+ box(root,x,2.35,15.28,.09,4.4,.12,M.steel);
+}
+box(root,0,5.25,15.25,46,.42,.38,M.dark);
+box(root,0,4.8,15.5,11,1.15,.28,M.green);
+textSprite(root,'EUSKOWIND',0,4.85,15.72);
+// industrial yard and access road
+box(root,0,-.18,23,60,.14,10,mat('#77837d'));
+box(root,0,-.08,17.8,60,.12,4.5,M.concrete);
+for(let i=0;i<12;i++){
+ let x=-25+i*4.5;box(root,x,-.035,20.8,3.7,.035,3.3,M.white);
+ box(root,x,-.025,22.35,3.7,.035,.08,M.white);
+}
+for(let x of [-24,24]){cyl(root,x,.6,17.6,.16,.16,1.2,M.yellow);ball(root,x,1.25,17.6,.28,.28,.28,M.white)}
+// truck at the dispatch bay: cab, chassis, trailer and wheels
+box(root,20,1.15,22,3.2,1.7,2.7,M.white);box(root,18.55,1.05,22.1,.25,1.15,2.2,M.blue);
+box(root,24,1.35,22,5.2,2.25,2.8,mat('#e5e9e3',.55,.25));
+for(let x of [18.9,20.8,23,25])for(let z of [20.7,23.3]){cyl(root,x,.48,z,.48,.48,.22,M.rubber,24);let w=root.children[root.children.length-1];w.rotation.x=Math.PI/2}
+
 // exterior greenery, trees and small turbine silhouettes
 for(let i=0;i<14;i++){let x=-29+(i%7)*9,z=(i<7?-23:23);cyl(root,x,.9,z,.22,.3,1.8,mat('#725c46'));ball(root,x,2.1,z,1.15,1.35,1.15,mat('#6f9d72'))}
 for(let i=0;i<3;i++){let x=-27+i*8; cyl(root,x,4,27,.18,.18,8,M.white);cyl(root,x,8,27,.65,.65,.35,M.steel);for(let j=0;j<3;j++){let b=box(root,x,10,27,.18,3,.12,M.white);b.rotation.z=j*2.094}}
