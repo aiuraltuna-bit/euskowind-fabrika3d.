@@ -50,7 +50,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 const canvas=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color('#d7e4d9');scene.fog=new THREE.Fog('#d7e4d9',48,100);
 const camera=new THREE.PerspectiveCamera(42,1,.1,180);camera.position.set(31,26,34);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,1,0);controls.maxPolarAngle=1.42;controls.minDistance=9;controls.maxDistance=75;
 scene.add(new THREE.HemisphereLight(0xf5fff2,0x718475,2.1));const sun=new THREE.DirectionalLight(0xfff3d9,3);sun.position.set(-18,35,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const mat=(c,rough=.7,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
@@ -162,6 +162,34 @@ for(let z of [-8,-4,0,4,8]){let y=roofY(z)+.04;box(roofGroup,0,y,z,42,.08,.42,M.
 
 // warm skylight bars
 for(let x=-18;x<=18;x+=9){box(roofGroup,x,7,0,5,.12,22,M.glass)}
+// Clearly separated production bays, pedestrian aisles and industrial safety markings
+const aislePaint=mat('#f2c75e',.9),whitePaint=mat('#f4f4e9',.9),bayPaint=mat('#c5d5cb',.95);
+function floorStripe(x,z,w,d,m=aislePaint){box(root,x,.035,z,w,.035,d,m)}
+function bayOutline(x,z,w,d){
+ floorStripe(x,z-d/2,w,.09);floorStripe(x,z+d/2,w,.09);
+ floorStripe(x-w/2,z,.09,d);floorStripe(x+w/2,z,.09,d);
+}
+bayOutline(-8,-8,13,13);bayOutline(4,-8,8,9);bayOutline(15,-8,10,8);
+bayOutline(5,5,17,10);bayOutline(17,4,14,15);bayOutline(-18,8,12,9);
+bayOutline(23,-9,9,10);
+// Pedestrian route: dashed white centre line with green crossing zones
+for(let z=-13;z<=13;z+=2.2)floorStripe(0,z,.16,1.05,whitePaint);
+for(let x=-20;x<=20;x+=2.4)floorStripe(x,2,1.25,.13,whitePaint);
+for(let i=0;i<5;i++){
+ floorStripe(-2+i*.9,2.9,.55,.55,M.green);
+ floorStripe(-2+i*.9,1.1,.55,.55,M.green);
+}
+// Forklift exclusion hatch near loading and robot welding cells
+for(let i=0;i<9;i++){
+ let stripe=box(root,10+i*.48,.045,-12,.12,.04,3.2,aislePaint);stripe.rotation.y=.32;
+ let stripe2=box(root,20+i*.42,.045,-12,.12,.04,3.2,aislePaint);stripe2.rotation.y=.32;
+}
+// Low safety rails around robot cells
+for(let x of [10.1,13.9,16.1,19.9]){cyl(root,x,.58,-12,.055,.055,1.15,M.yellow);cyl(root,x,.58,-8,.055,.055,1.15,M.yellow)}
+for(let z of [-12,-8]){box(root,12,.98,z,4,.09,.09,M.yellow);box(root,18,.98,z,4,.09,.09,M.yellow)}
+// Pallet staging squares and clearly marked dispatch lanes
+for(let i=0;i<4;i++){floorStripe(22+i*1.35,-3,1.05,1.05,whitePaint);floorStripe(22+i*1.35,-5,1.05,1.05,aislePaint)}
+
 // floor lanes
 for(let z=-10;z<=10;z+=10){box(root,0,.22,z,46,.08,.12,M.white)}
 // receiving
@@ -177,6 +205,21 @@ let r1=robot(root,12,-10,'SOLDADURA ROBOT 01'),r2=robot(root,18,-10,'SOLDADURA R
 roundedPad(root,5,4,16,8,'#d9e8dc');textSprite(root,'MATERIAL KONPOSATUAK',5,4,8);
 for(let i=0;i<3;i++){let g=new THREE.Group();g.position.set(-1+i*5,0,3);add(root,g);box(g,0,.55,0,3.6,1,2.2,M.steel);let blade=ball(g,0,1.25,0,2.1,.17,.42,M.blade);blade.rotation.z=.08;textSprite(g,'PALA MOLDEA',0,2.5,0)}
 printer3D(root,1,9,'3D INPRIMAGAILUA 01');printer3D(root,6,9,'3D INPRIMAGAILUA 02');
+// High-bay industrial luminaires: repeated ceiling fixtures with warm emissive panels
+const lampMat=new THREE.MeshStandardMaterial({color:'#fff4d2',emissive:'#ffe6a3',emissiveIntensity:1.35,roughness:.3});
+for(let x=-18;x<=18;x+=9){
+ for(let z of [-10,-2,6]){
+  box(root,x,5.25,z,2.4,.12,.65,M.dark);
+  box(root,x,5.16,z,2.05,.08,.42,lampMat);
+  const lamp=new THREE.PointLight(0xffedc4,.38,10,2);lamp.position.set(x,4.95,z);root.add(lamp);
+ }
+}
+// Roof support columns and cross-bracing make the steel frame legible from inside
+for(let x=-21;x<=21;x+=7){
+ for(let z of [-14.7,14.7])box(root,x,2.7,z,.22,5.2,.22,M.steel);
+ box(root,x,5.2,0,.18,.18,29.4,M.steel);
+}
+
 // twin assembly lines
 let line1=conveyor(root,17,0,'MUNTAIA-LERROA 01'),line2=conveyor(root,17,7,'MUNTAIA-LERROA 02');
 for(let i=0;i<3;i++){cyl(root,13+i*4,2.2,3,1,.8,1.6,M.green);cyl(root,13+i*4,3.1,3,.18,.18,.5,M.steel)}
@@ -241,12 +284,12 @@ for(let i=0;i<3;i++){let x=-27+i*8; cyl(root,x,4,27,.18,.18,8,M.white);cyl(root,
 // department descriptions and camera positions
 function zone(id,name,desc,pos,target){zones.push({id,name,desc,pos:new THREE.Vector3(...pos),target:new THREE.Vector3(...target)})}
 zone('overview','Fabrika osoa','Diseinu ireki eta argitsua: harrera, mekanizazioa, osagaien fabrikazioa, muntaia eta logistika.',[31,26,34],[0,1,0]);
-zone('receiving','Materialen harrera','Lehengaiak jasotzeko, sailkatzeko eta lehen ikuskapena egiteko gunea.',[-26,14,-18],[-18,1,-9]);
-zone('cnc','Mekanizazioa','Bi tornu CNC, hiru fresatzeko makina eta zulaketa-estazioa.',[-13,13,-17],[-8,1,-7]);
+zone('receiving','Materialen harrera','Lehengaiak deskargatzeko, paletetan sailkatzeko eta sarrerako ikuskapena egiteko gunea.',[-23,9,-14],[-18,1,-9]);
+zone('cnc','Mekanizazioa','Bi tornu CNC, hiru fresatzeko makina eta zulaketa-estazioa; makinak zelulatan antolatuta eta pasabide argiekin.',[-12,8,-14],[-8,1,-7]);
 zone('laser','Laser ebaketa','3 kW-ko zuntz-laser bidezko ebaketa-gunea.',[2,11,-16],[4,1,-9]);
-zone('welding','Soldadura robotizatua','Bi soldadura-zelula robotizatu, metalezko egituren prozesurako.',[16,12,-17],[15,1,-10]);
+zone('welding','Soldadura robotizatua','Bi zelula robotizatu, segurtasun-hesiekin eta lan-eremu bereiziekin.',[16,8,-15],[15,1,-10]);
 zone('composite','Palen fabrikazioa','Material konposatuen moldeak eta prototipoetarako 3D inprimagailuak.',[4,14,12],[4,1,5]);
-zone('assembly','Muntaia-lerroak','Bi muntaia-lerro, aerosorgailuaren osagaien integraziorako.',[24,14,9],[17,1,4]);
+zone('assembly','Muntaia-lerroak','Bi garraiatzaile-lerro paralelo, lan-estazio eta pasabideekin.',[21,9,12],[17,1,4]);
 zone('quality','Kalitatea','CMM neurketa-ekipoa eta azken ikuskapenaren eremua.',[-24,12,14],[-18,1,8]);
 zone('warehouse','Biltegia','Produktu amaituen biltegiratzea, paketatzea eta bidalketak.',[30,13,-15],[23,1,-9]);
 zone('office','Bulegoak eta I+G','Administrazioa, ingeniaritza, diseinua eta prototipoen garapena.',[-29,11,4],[-21,1,1]);
