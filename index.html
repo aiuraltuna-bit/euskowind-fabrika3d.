@@ -294,10 +294,36 @@ zone('quality','Kalitatea','CMM neurketa-ekipoa eta azken ikuskapenaren eremua.'
 zone('warehouse','Biltegia','Produktu amaituen biltegiratzea, paketatzea eta bidalketak.',[30,13,-15],[23,1,-9]);
 zone('office','Bulegoak eta I+G','Administrazioa, ingeniaritza, diseinua eta prototipoen garapena.',[-29,11,4],[-21,1,1]);
 zone('showroom','EW-400 erakusketa','Euskowind EW-400 mini-aerosorgailuaren erakusketa kontzeptuala.',[4,10,22],[1,1,13]);
+// Large overhead department signs, with consistent Euskowind visual identity
+const deptSigns=[];
+[
+ ['HARRERA',-18,4.7,-9],['MEKANIZAZIOA',-8,4.7,-7],
+ ['LASER EBAKETA',4,4.7,-9],['SOLDADURA ROBOTIZATUA',15,4.7,-10],
+ ['PAKEN FABRIKAZIOA',4,4.7,5],['MUNTAIA',17,4.7,4],
+ ['KALITATE KONTROLA',-18,4.7,8],['BILTEGIA',23,4.7,-9],
+ ['INGENIARITZA',-21,4.7,1],['EW-400 ERAKUSKETA',1,4.7,13]
+].forEach(([name,x,y,z])=>{
+ const sign=textSprite(root,name,x,y,z);sign.scale.set(6.6,1.65,1);
+ deptSigns.push(sign);
+});
+// Department floor badges: numbered markers at each production cell entrance
+const floorBadgeMat=mat('#315c43',.65,.1);
+[
+ [-18,-14,'01'],[-8,-14,'02'],[4,-14,'03'],[15,-14,'04'],
+ [4,2,'05'],[17,1,'06'],[-18,6,'07'],[23,-14,'08']
+].forEach(([x,z,n])=>{
+ roundedPad(root,x,z,1.15,1.15,'#315c43');
+ const c=document.createElement('canvas');c.width=128;c.height=128;
+ const ctx=c.getContext('2d');ctx.fillStyle='#f8faf0';ctx.font='bold 58px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,64,66);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const badge=new THREE.Mesh(new THREE.PlaneGeometry(.82,.82),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
+ badge.rotation.x=-Math.PI/2;badge.position.set(x,.16,z);add(root,badge);
+});
+
 const nav=document.querySelector('#zones');let active='overview',showLabels=true;
 zones.forEach((z,i)=>{let b=document.createElement('button');b.className='navbtn';b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span><span>'+z.name+'</span>';b.onclick=()=>go(z.id);b.dataset.id=z.id;nav.appendChild(b)});
 function go(id){let z=zones.find(a=>a.id===id);if(!z)return;active=id;roofGroup.visible=(id==='overview');camera.position.copy(z.pos);controls.target.copy(z.target);document.querySelector('#location').textContent=z.name.toUpperCase()+' · SAILAREN BISITA';document.querySelector('#tag').textContent='EUSKOWIND · '+String(zones.indexOf(z)+1).padStart(2,'0');document.querySelector('#title').textContent=z.name;document.querySelector('#desc').textContent=z.desc;document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.id===id))}
-document.querySelector('#home').onclick=()=>go('overview');document.querySelector('#labels').onclick=()=>{showLabels=!showLabels;root.traverse(o=>{if(o.isSprite)o.visible=showLabels})};
+document.querySelector('#home').onclick=()=>go('overview');document.querySelector('#labels').onclick=()=>{showLabels=!showLabels;deptSigns.forEach(sign=>sign.visible=showLabels);root.traverse(o=>{if(o.isSprite)o.visible=showLabels})};
 // animate selected mechanical details
 const clock=new THREE.Clock();function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();go('overview');
 function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();if(r1.userData.arm)r1.userData.arm.rotation.z=Math.sin(t*.7)*.12-.55;if(r2.userData.arm)r2.userData.arm.rotation.z=Math.sin(t*.7+1)*.12-.55;controls.update();renderer.render(scene,camera)}animate();
