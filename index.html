@@ -96,6 +96,14 @@ function machine(p,x,z,name,color='#4b8c63'){
   box(g,0,1.72,1.08,2.45,1.12,.06,M.glass);box(g,0,1.2,.35,1.8,.16,.9,M.steel);
   box(g,1.95,1.25,.25,.55,1.75,.65,M.steel);box(g,1.95,1.62,.59,.38,.38,.035,M.glass);
  }
+ // machine-specific details: bar stock, chuck jaws, tool carousel and workholding
+ if(isLathe){
+  let bar=cyl(g,-.15,1.35,.76,.13,.13,2.3,M.steel,24);bar.rotation.z=Math.PI/2;
+  for(let j=0;j<3;j++){let jaw=box(g,-1.15+Math.cos(j*2.094)*.25,1.35+Math.sin(j*2.094)*.25,.84,.12,.12,.24,M.dark);jaw.rotation.z=j*2.094}
+ }else if(isMill){
+  cyl(g,.55,2.1,-.25,.17,.17,.55,M.yellow,24);
+  for(let j=0;j<8;j++){let ang=j*Math.PI/4;let tool=cyl(g,-1.25+Math.cos(ang)*.42,2.25+Math.sin(ang)*.42,-.9,.09,.09,.38,M.steel,12);tool.rotation.z=Math.PI/2}
+ }
  // emergency stop, status beacon and feet
  cyl(g,-1.55,3.05,-.75,.12,.12,.25,M.orange);cyl(g,-1.55,3.2,-.75,.17,.17,.12,M.yellow);
  for(let xx of [-1.5,1.5])for(let zz of [-.9,.9])box(g,xx,.16,zz,.3,.3,.3,M.dark);
@@ -137,6 +145,7 @@ for(let i=0;i<3;i++){
 }
 box(root,-8,1.65,15.2,4.4,3.2,.28,M.glass);box(root,-8,3.35,15.15,5,.2,.4,M.steel);
 textSprite(root,'EUSKOWIND · FABRIKA',0,6.1,15.7);
+const roofGroup=new THREE.Group();add(root,roofGroup);
 // Continuous arched industrial roof skin with translucent ridge lights
 const roofMat=new THREE.MeshStandardMaterial({color:'#dce4df',metalness:.28,roughness:.62,side:THREE.DoubleSide,transparent:true,opacity:.38,depthWrite:false});
 function roofY(z){return 5.25+2.35*(1-Math.pow(z/15,2))}
@@ -144,15 +153,15 @@ for(let x0=-23;x0<23;x0+=2.3){
  const verts=[],inds=[],steps=24;
  for(let j=0;j<=steps;j++){let z=-15+30*j/steps;verts.push(x0,roofY(z),z,x0+2.3,roofY(z),z)}
  for(let j=0;j<steps;j++){let k=j*2;inds.push(k,k+1,k+3,k,k+3,k+2)}
- let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(inds);geo.computeVertexNormals();add(root,new THREE.Mesh(geo,roofMat));
+ let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(inds);geo.computeVertexNormals();add(roofGroup,new THREE.Mesh(geo,roofMat));
 }
 for(let x=-22;x<=22;x+=5.5){
- const pts=[];for(let j=0;j<=24;j++){let z=-15+30*j/24;pts.push([x,roofY(z)+.08,z])}tube(root,pts,.09,M.steel);
+ const pts=[];for(let j=0;j<=24;j++){let z=-15+30*j/24;pts.push([x,roofY(z)+.08,z])}tube(roofGroup,pts,.09,M.steel);
 }
-for(let z of [-8,-4,0,4,8]){let y=roofY(z)+.04;box(root,0,y,z,42,.08,.42,M.glass)}
+for(let z of [-8,-4,0,4,8]){let y=roofY(z)+.04;box(roofGroup,0,y,z,42,.08,.42,M.glass)}
 
 // warm skylight bars
-for(let x=-18;x<=18;x+=9){box(root,x,7,0,5,.12,22,M.glass)}
+for(let x=-18;x<=18;x+=9){box(roofGroup,x,7,0,5,.12,22,M.glass)}
 // floor lanes
 for(let z=-10;z<=10;z+=10){box(root,0,.22,z,46,.08,.12,M.white)}
 // receiving
@@ -187,6 +196,25 @@ box(root,0,.08,17.6,58,.12,4.2,M.concrete);
 for(let x of [-22,22]){cyl(root,x,.6,17.5,.18,.18,1.2,M.yellow);ball(root,x,1.25,17.5,.28,.28,.28,M.white)}
 for(let x of [-10,-6])box(root,x,2.5,17,.16,5,.16,M.steel);
 box(root,-8,5,17,5,.18,3.5,M.steel);box(root,-8,2,17.1,3.7,3.8,.08,M.glass);
+// Facade detailing: insulated cladding seams, glazed office strip and recognisable roller shutters
+for(let y=.45;y<4.2;y+=.38){box(root,0,y,15.43,46,.035,.035,M.steel)}
+// Replace three loading apertures with tall ribbed roller doors and dock bumpers
+for(let i=0;i<3;i++){
+ const x=11+i*5.2;
+ box(root,x,1.65,15.62,3.55,3.0,.12,M.dark);
+ box(root,x,1.65,15.53,3.15,2.7,.08,M.steel);
+ for(let k=0;k<13;k++)box(root,x,.42+k*.205,15.47,3.05,.035,.035,M.white);
+ for(let xx of [x-1.72,x+1.72])box(root,xx,1.5,15.55,.14,3.2,.18,M.yellow);
+ for(let xx of [x-1.85,x+1.85])box(root,xx,.35,16.05,.28,.7,.35,M.rubber);
+}
+// Separate pedestrian entrance, canopy and broad glazing
+box(root,-8,2,15.6,4.2,3.7,.18,M.glass);
+for(let x of [-10.15,-8,-5.85])box(root,x,2,15.72,.1,3.9,.12,M.steel);
+box(root,-8,4,15.7,4.7,.2,1.8,M.dark);
+box(root,-8,4.12,16.55,3.6,.08,1.1,M.white);
+// Vertical architectural fins and upper clerestory glazing
+for(let x=-22;x<=22;x+=2.2){box(root,x,4.75,15.43,.07,.8,.09,M.steel)}
+
 // Exterior architecture: facade fins, company sign, loading apron and marked parking
 for(let x=-22;x<=22;x+=2.2){
  box(root,x,2.35,15.28,.09,4.4,.12,M.steel);
@@ -225,7 +253,7 @@ zone('office','Bulegoak eta I+G','Administrazioa, ingeniaritza, diseinua eta pro
 zone('showroom','EW-400 erakusketa','Euskowind EW-400 mini-aerosorgailuaren erakusketa kontzeptuala.',[4,10,22],[1,1,13]);
 const nav=document.querySelector('#zones');let active='overview',showLabels=true;
 zones.forEach((z,i)=>{let b=document.createElement('button');b.className='navbtn';b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span><span>'+z.name+'</span>';b.onclick=()=>go(z.id);b.dataset.id=z.id;nav.appendChild(b)});
-function go(id){let z=zones.find(a=>a.id===id);if(!z)return;active=id;camera.position.copy(z.pos);controls.target.copy(z.target);document.querySelector('#location').textContent=z.name.toUpperCase()+' · SAILAREN BISITA';document.querySelector('#tag').textContent='EUSKOWIND · '+String(zones.indexOf(z)+1).padStart(2,'0');document.querySelector('#title').textContent=z.name;document.querySelector('#desc').textContent=z.desc;document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.id===id))}
+function go(id){let z=zones.find(a=>a.id===id);if(!z)return;active=id;roofGroup.visible=(id==='overview');camera.position.copy(z.pos);controls.target.copy(z.target);document.querySelector('#location').textContent=z.name.toUpperCase()+' · SAILAREN BISITA';document.querySelector('#tag').textContent='EUSKOWIND · '+String(zones.indexOf(z)+1).padStart(2,'0');document.querySelector('#title').textContent=z.name;document.querySelector('#desc').textContent=z.desc;document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.id===id))}
 document.querySelector('#home').onclick=()=>go('overview');document.querySelector('#labels').onclick=()=>{showLabels=!showLabels;root.traverse(o=>{if(o.isSprite)o.visible=showLabels})};
 // animate selected mechanical details
 const clock=new THREE.Clock();function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();go('overview');
